@@ -1,0 +1,41 @@
+'use strict';
+// Uses the shared API client and safe DOM helpers from app.js.
+function proSection(parent,title){const s=el('section',undefined,'pro-section');s.append(el('h2',title));parent.append(s);return s;}
+function proTable(rows,fields){const t=el('table',undefined,'pro-table'),head=el('tr');for(const [key,label] of fields)head.append(el('th',label));t.append(head);for(const row of rows){const tr=el('tr');for(const [key] of fields)tr.append(el('td',String(row[key]??'')));t.append(tr);}const wrap=el('div',undefined,'pro-scroll');wrap.append(t);return wrap;}
+function downloadCSV(rows,fields){const cell=v=>'"'+String(v??'').replace(/^[=+@\-\t\r\n]/,"'$&").replace(/"/g,'""')+'"';const data=[fields.map(x=>cell(x[1])).join(','),...rows.map(r=>fields.map(x=>cell(r[x[0]])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+data],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download='gamezone-reporte.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+async function proDashboard(root){const data=await api('/dashboard',{privateRoute:true});const s=proSection(root,'Dashboard · indicadores reales'),grid=el('div',undefined,'pro-kpis');for(const [key,value] of Object.entries(data.totales)){const c=el('div',undefined,'pro-kpi');c.append(el('strong',value),el('span',key));grid.append(c);}s.append(grid);const chart=el('div',undefined,'pro-chart');chart.append(el('h3','Videojuegos por categoría'));const max=Math.max(1,...data.categorias.map(x=>Number(x.cantidad)));for(const r of data.categorias){const row=el('div',undefined,'pro-bar-row'),bar=el('div',undefined,'pro-bar');bar.style.width=(100*r.cantidad/max)+'%';row.append(el('span',r.nombre),bar,el('span',r.cantidad));chart.append(row);}s.append(chart);const f=[['titulo','Videojuego'],['promedio','Valoración'],['cantidad','Reseñas']];s.append(el('h3','Ranking de videojuegos'),proTable(data.ranking,f));const af=[['nombre','Autor'],['cantidad','Publicaciones']];s.append(el('h3','Publicaciones por autor'),proTable(data.autores,af));s.append(el('h3','Registros por mes'),proTable(data.meses,[['mes','Mes'],['cantidad','Usuarios']]),el('h3','Actividad reciente'),proTable(data.actividad,[['nombre','Usuario'],['accion','Acción'],['recurso','Recurso'],['created_at','Fecha']]));}
+async function proProfile(root) {
+ const s=proSection(root,'Mi perfil'),p=await api('/perfil',{privateRoute:true}),f=el('form',undefined,'app-form');
+ let current=p.avatar || 'img/logo.svg';
+ const img=el('img'); img.src=imageURL(current); img.alt='Foto de perfil'; img.className='pro-avatar';
+ img.onerror=()=>{if(!img.src.endsWith('/img/logo.svg'))img.src='img/logo.svg';};
+ s.append(img,el('p',p.nombre+' · '+p.rol),el('p',p.correo || ''));
+ const bio=field(f,'biografia','Biografía',p.biografia || '','textarea'); bio.required=false; bio.maxLength=500;
+ const label=el('label','Foto de perfil (JPG, PNG, WEBP · máximo 5 MB)'), file=el('input');
+ file.type='file'; file.accept='image/jpeg,image/png,image/webp'; label.append(file); f.append(label);
+ let reset=false, previewURL=null;
+ const release=()=>{if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}};
+ file.onchange=()=>{
+  release(); const chosen=file.files[0];
+  if(!chosen){img.src=imageURL(reset?'img/logo.svg':current);return;}
+  if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>5*1024*1024||!chosen.size){file.value='';img.src=imageURL(reset?'img/logo.svg':current);notice('Selecciona una imagen JPG, PNG o WEBP de máximo 5 MB',true);return;}
+  reset=false; previewURL=URL.createObjectURL(chosen);img.src=previewURL;
+ };
+ const restore=button('Usar imagen predeterminada',()=>{release();file.value='';reset=true;img.src='img/logo.svg';});
+ const b=el('button','Guardar perfil','btn btn-primary'); b.type='submit';f.append(restore,b);s.append(f);
+ formHandler(f,async()=>{
+  const chosen=file.files[0],biografia=bio.value; file.disabled=true;restore.disabled=true;bio.disabled=true;
+  try {
+   const avatar=chosen?await uploadCover(chosen,'/perfil/avatar'):(reset?'img/logo.svg':current);
+   await api('/perfil',{method:'PUT',body:{biografia,avatar},privateRoute:true});
+   current=avatar;reset=false;release();file.value='';img.src=imageURL(current);notice('Perfil actualizado');
+  }finally{file.disabled=false;restore.disabled=false;bio.disabled=false;}
+ });
+}
+async function proCommunity(root){const s=proSection(root,'Mis favoritos'),games=await api('/favoritos',{privateRoute:true});for(const g of games){const r=el('div',undefined,'app-actions');r.append(el('span',g.titulo),button('Quitar',async()=>{await api('/favoritos/'+g.id,{method:'DELETE',privateRoute:true});r.remove();}));s.append(r);}if(!games.length)s.append(el('p','Guarda tus juegos desde la galería.'));const n=proSection(root,'Notificaciones'),notes=await api('/notificaciones',{privateRoute:true});for(const v of notes){const r=el('div',undefined,'app-actions');r.append(el('span',v.mensaje));if(!v.leida)r.append(button('Marcar leída',async()=>{await api('/notificaciones/'+v.id,{method:'PUT',privateRoute:true});r.lastChild.remove();}));n.append(r);}}
+async function proTrash(root){
+ async function refresh(){const rows=await api('/papelera',{privateRoute:true});root.replaceChildren(dataGrid(rows,[...gridFields([['titulo','Registro'],['recurso','Módulo'],['eliminado_at','Fecha de eliminación']]),{label:'Acciones',render:r=>button('Restaurar',async()=>{if(!confirm('¿Restaurar registro?'))return;await api('/papelera/'+r.recurso+'/'+r.id,{method:'POST',privateRoute:true});await refresh();notice('Restaurado');})}],{filters:[['recurso','Módulo']],dateKey:'eliminado_at'}));}await refresh();}
+
+function proArticle(c,r){if(panelView!=='articulos'||!user)return;c.append(el('p','Estado: '+r.estado,'pro-state'));const a=el('div',undefined,'app-actions'),editor=['admin','editor'].includes(user.rol);const change=(accion,motivo)=>api('/gestion/articulos/'+r.id+'/estado',{method:'POST',body:{accion,motivo},privateRoute:true}).then(async()=>{document.querySelector('dialog[open]')?.close();await loadPanel();notice('Estado actualizado');});if(canEdit(r)&&['borrador','rechazado'].includes(r.estado))a.append(button('Enviar a revisión',()=>change('enviar')));if(editor&&r.estado==='revision'){a.append(button('Aprobar y publicar',()=>change('aprobar')));const f=el('form',undefined,'app-form');field(f,'motivo','Motivo del rechazo').minLength=3;f.append(el('button','Rechazar','btn btn-outline'));formHandler(f,()=>change('rechazar',values(f).motivo));a.append(f);}if(canEdit(r))a.append(button('Ver historial',async()=>{const h=await api('/gestion/articulos/'+r.id+'/historial',{privateRoute:true});const d=el('div');for(const x of h)d.append(el('p',x.accion+' · '+x.usuario+' · '+x.created_at+' · '+JSON.stringify(x.datos)));a.append(d);}));c.append(a);}
+async function proReviews(g,area){const list=await api('/videojuegos/'+g.id+'/resenas');area.replaceChildren();const avg=list.length?list.reduce((a,b)=>a+b.estrellas,0)/list.length:0;area.append(el('p',`${avg.toFixed(1)} / 5 · ${list.length} reseñas`));for(const r of list){area.append(el('strong',r.autor+' · '+'★'.repeat(r.estrellas)),el('p',r.contenido));}if(!user){area.append(el('p','Inicia sesión para participar.'));return;}const mine=list.find(r=>r.usuario_id===user.id),f=el('form',undefined,'app-form'),rating=field(f,'estrellas','Calificación (1 a 5)',mine?.estrellas||5,'number');rating.min=1;rating.max=5;field(f,'contenido','Tu reseña',mine?.contenido||'','textarea').minLength=2;f.append(el('button','Guardar reseña','btn btn-primary'));formHandler(f,async()=>{await api('/videojuegos/'+g.id+'/resenas',{method:'PUT',body:values(f),privateRoute:true});await proReviews(g,area);});area.append(f);if(mine)area.append(button('Eliminar mi reseña',async()=>{await api('/videojuegos/'+g.id+'/resenas',{method:'DELETE',privateRoute:true});await proReviews(g,area);}));}
+function proGame(c,g){const d=el('details'),a=el('div');d.append(el('summary','Valoraciones y reseñas'),a);d.ontoggle=()=>{if(d.open)run(()=>proReviews(g,a));};c.append(d);if(user)c.append(button('Guardar favorito',async()=>{await api('/favoritos/'+g.id,{method:'PUT',privateRoute:true});notice('Favorito guardado');}));}

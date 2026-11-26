@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Galería de doce videojuegos con filtros interactivos por género.">
+    <meta name="theme-color" content="#0B0F19">
+    <title>Galería gamer | GameZone</title>
+    <link rel="icon" type="image/svg+xml" href="img/logo.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+
+<body><a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+        <div class="container header-inner"><a class="brand" href="index.html" aria-label="GameZone, ir al inicio"><img
+                    src="img/about-arcade.svg" alt="" width="44" height="44"><span>Game<span
+                        class="brand-accent">Zone</span><small>Explora. Juega. Conquista.</small></span></a>
+            <nav id="nav-principal" class="site-nav" aria-label="Navegación principal"><a href="index.html">Inicio</a>
+                <a href="about.html">Acerca de</a>
+                <a href="gallery.html" aria-current="page">Galería</a>
+                <a href="news.html">Noticias</a>
+                <a href="contact.html">Contacto</a>
+            </nav>
+            <div class="header-actions"><button class="theme-toggle icon-button" type="button"
+                    aria-label="Cambiar a modo claro" aria-pressed="false" title="Cambiar tema"><span class="theme-icon"
+                        aria-hidden="true">☀</span></button><button class="menu-toggle icon-button" type="button"
+                    aria-label="Abrir menú" aria-controls="nav-principal" aria-expanded="false"><span
+                        aria-hidden="true">☰</span></button></div>
+        </div>
+    </header>
+    <main id="contenido">
+        <section class="inner-hero">
+            <div class="container"><span class="eyebrow">DESCUBRE TU PRÓXIMA AVENTURA</span>
+                <h1>Galería Gamer</h1>
+                <p>Doce mundos por explorar. Filtra por género y encuentra tu próxima partida favorita.</p>
+            </div>
+        </section>
+        <section class="section">
+            <div class="container">
+                <div class="section-head">
+                    <div><span class="eyebrow">EXPLORA A TU MANERA</span>
+                        <h2>Biblioteca de videojuegos</h2>
+                        <p>Selecciona una categoría para cambiar los resultados sin recargar la página.</p>
+                    </div>
+                    <p class="counter" id="gallery-count" aria-live="polite">12 videojuegos</p>
+                </div>
+                <div class="filter-list" role="group" aria-label="Filtrar por género"><button type="button"
+                        class="filter-btn active" data-filter="Todos" aria-pressed="true">Todos</button><button
+                        type="button" class="filter-btn" data-filter="Acción"
+                        aria-pressed="false">Acción</button><button type="button" class="filter-btn"
+                        data-filter="Aventura" aria-pressed="false">Aventura</button><button type="button"
+                        class="filter-btn" data-filter="Deportes" aria-pressed="false">Deportes</button><button
+                        type="button" class="filter-btn" data-filter="Estrategia"
+                        aria-pressed="false">Estrategia</button><button type="button" class="filter-btn"
+                        data-filter="Otros" aria-pressed="false">Otros</button></div>
+                <div class="cards-flex gallery-list">
+                    <div id="minecraft" class="game-item">
+                        <article class="game-card" data-category="Aventura">
+                            <div class="card-image"><img src="img/img_minecraft.jpg"
+                                    alt="Ilustración original inspirada en Minecraft" loading="lazy"><span
+                                    class="card-badge">Aventura</span></div>
+                            <div class="card-content">
+                                <h3>Minecraft</h3>
+                                <p>Construye mundos, explora biomas y crea tus propias aventuras en un universo de
+                                    bloques.</p><a href="gallery.html#minecraft" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="fortnite" class="game-item">
+                        <article class="game-card" data-category="Acción">
+                            <div class="card-image"><img src="img/img_fortnite.jpeg"
+                                    alt="Ilustración original inspirada en Fortnite" loading="lazy"><span
+                                    class="card-badge">Acción</span></div>
+                            <div class="card-content">
+                                <h3>Fortnite</h3>
+                                <p>Combina construcción, competición y eventos creativos en partidas llenas de energía.
+                                </p><a href="gallery.html#fortnite" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                            
+                        </article>
+                    </div>
+                    <div id="valorant" class="game-item">
+                        <article class="game-card" data-category="Acción">
+                            <div class="card-image"><img src="img/img_valorant.jpg"
+                                    alt="Ilustración original inspirada en Valorant" loading="lazy"><span
+                                    class="card-badge">Acción</span></div>
+                            <div class="card-content">
+                                <h3>Valorant</h3>
+                                <p>La precisión y el trabajo en equipo deciden cada ronda en este juego táctico.</p><a
+                                    href="gallery.html#valorant" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="zelda" class="game-item">
+                        <article class="game-card" data-category="Aventura">
+                            <div class="card-image"><img src="img/img_loz.jpg"
+                                    alt="Ilustración original inspirada en The Legend of Zelda" loading="lazy"><span
+                                    class="card-badge">Aventura</span></div>
+                            <div class="card-content">
+                                <h3>The Legend of Zelda</h3>
+                                <p>Resuelve acertijos, descubre secretos y recorre tierras llenas de misterio.</p><a
+                                    href="gallery.html#zelda" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="godofwar" class="game-item">
+                        <article class="game-card" data-category="Acción">
+                            <div class="card-image"><img src="img/img_gow.jpg"
+                                    alt="Ilustración original inspirada en God of War" loading="lazy"><span
+                                    class="card-badge">Acción</span></div>
+                            <div class="card-content">
+                                <h3>God of War</h3>
+                                <p>Una aventura épica que une combates intensos con una historia emocionante.</p><a
+                                    href="gallery.html#godofwar" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="rocketleague" class="game-item">
+                        <article class="game-card" data-category="Deportes">
+                            <div class="card-image"><img src="img/img_rocket.jpg"
+                                    alt="Ilustración original inspirada en Rocket League" loading="lazy"><span
+                                    class="card-badge">Deportes</span></div>
+                            <div class="card-content">
+                                <h3>Rocket League</h3>
+                                <p>Fútbol y vehículos acrobáticos se encuentran en una arena de competición.</p><a
+                                    href="gallery.html#rocketleague" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="fc" class="game-item">
+                        <article class="game-card" data-category="Deportes">
+                            <div class="card-image"><img src="img/img_eafc.jpg"
+                                    alt="Ilustración original inspirada en EA SPORTS FC" loading="lazy"><span
+                                    class="card-badge">Deportes</span></div>
+                            <div class="card-content">
+                                <h3>EA SPORTS FC</h3>
+                                <p>Vive la emoción del fútbol con equipos y estrategias sobre el campo.</p><a
+                                    href="gallery.html#fc" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="civilization" class="game-item">
+                        <article class="game-card" data-category="Estrategia">
+                            <div class="card-image"><img src="img/img_civi.jpg"
+                                    alt="Ilustración original inspirada en Civilization VI" loading="lazy"><span
+                                    class="card-badge">Estrategia</span></div>
+                            <div class="card-content">
+                                <h3>Civilization VI</h3>
+                                <p>Desarrolla una civilización tomando decisiones científicas, culturales y políticas.
+                                </p><a href="gallery.html#civilization" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="stardew" class="game-item">
+                        <article class="game-card" data-category="Otros">
+                            <div class="card-image"><img src="img/img_stardew.jpg"
+                                    alt="Ilustración original inspirada en Stardew Valley" loading="lazy"><span
+                                    class="card-badge">Otros</span></div>
+                            <div class="card-content">
+                                <h3>Stardew Valley</h3>
+                                <p>Cultiva, pesca y construye relaciones en una comunidad entrañable.</p><a
+                                    href="gallery.html#stardew" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="hollow" class="game-item">
+                        <article class="game-card" data-category="Aventura">
+                            <div class="card-image"><img src="img/img_hollow.jpg"
+                                    alt="Ilustración original inspirada en Hollow Knight" loading="lazy"><span
+                                    class="card-badge">Aventura</span></div>
+                            <div class="card-content">
+                                <h3>Hollow Knight</h3>
+                                <p>Explora cavernas interconectadas en un mundo de secretos y desafíos.</p><a
+                                    href="gallery.html#hollow" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="aoe" class="game-item">
+                        <article class="game-card" data-category="Estrategia">
+                            <div class="card-image"><img src="img/img_age.jpg"
+                                    alt="Ilustración original inspirada en Age of Empires II" loading="lazy"><span
+                                    class="card-badge">Estrategia</span></div>
+                            <div class="card-content">
+                                <h3>Age of Empires II</h3>
+                                <p>Gestiona recursos y dirige ejércitos en campañas históricas.</p><a
+                                    href="gallery.html#aoe" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="forza" class="game-item">
+                        <article class="game-card" data-category="Deportes">
+                            <div class="card-image"><img src="img/img_forza.jpg"
+                                    alt="Ilustración original inspirada en Forza Horizon" loading="lazy"><span
+                                    class="card-badge">Deportes</span></div>
+                            <div class="card-content">
+                                <h3>Forza Horizon</h3>
+                                <p>Conduce por paisajes extensos y supera desafíos sobre ruedas.</p><a
+                                    href="gallery.html#forza" class="text-link">Explorar juego <span
+                                        aria-hidden="true">↗</span></a>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <p id="gallery-empty" class="empty-message" hidden>No encontramos videojuegos de esta categoría.</p>
+            </div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="container footer-flex">
+            <div><a class="footer-brand" href="index.html">✦ Game<span class="brand-accent">Zone</span></a>
+                <p>Explora. Juega. Conquista.<br>Una comunidad creada para celebrar el mundo gamer.</p>
+            </div>
+            <div>
+                <h2>Explora el portal</h2>
+                <nav class="footer-links" aria-label="Navegación secundaria"><a href="index.html">Inicio</a> <a
+                        href="about.html">Acerca de</a> <a href="gallery.html">Galería</a> <a
+                        href="news.html">Noticias</a> <a href="contact.html">Contacto</a></nav>
+            </div>
+            <div>
+                <h2>Proyecto académico</h2>
+                <p>Programación Web II<br>HTML5 · CSS3 · JavaScript Vanilla</p>
+            </div>
+        </div>
+        <div class="container footer-bottom">© <span class="current-year">2026</span> GameZone. Proyecto educativo sin
+            fines comerciales. Los nombres de juegos pertenecen a sus titulares.</div>
+    </footer>
+</body>
+
+<!-- Ventana modal de videojuegos -->
+<div id="game-modal" class="game-modal" aria-hidden="true">
+    <div class="game-modal-overlay" data-close-modal></div>
+
+    <div class="game-modal-content" role="dialog"
+         aria-modal="true" aria-labelledby="modal-title">
+
+        <button type="button" class="game-modal-close"
+                aria-label="Cerrar ventana" data-close-modal>
+            &times;
+        </button>
+
+        <div class="game-modal-image">
+            <img id="modal-image" src="" alt="">
+        </div>
+
+        <div class="game-modal-info">
+            <span class="modal-eyebrow">
+                <span class="modal-line"></span>
+                FICHA DEL VIDEOJUEGO
+            </span>
+
+            <h2 id="modal-title">Nombre del videojuego</h2>
+
+            <span id="modal-category" class="modal-category">
+                Categoría
+            </span>
+
+            <p id="modal-description">
+                Descripción del videojuego.
+            </p>
+
+            <a id="modal-news-button" class="modal-news-button"
+               href="news.html">
+                Explorar noticias gamer
+            </a>
+        </div>
+
+    </div>
+</div>
+</body>
+
+</html>

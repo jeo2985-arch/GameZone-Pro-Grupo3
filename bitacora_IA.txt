@@ -1,0 +1,44 @@
+BITÁCORA DE USO DE INTELIGENCIA ARTIFICIAL
+Proyecto: GameZone | Grupo 3 | Programación Web II
+Integrantes: __________________________________________
+
+Registro 01
+Fecha: 24/11/2026
+Herramienta: ChatGPT
+Responsable: __________________________________________
+Prompt: Reestructurar e integrar el frontend y API REST de GameZone, mejorar el modelo relacional MySQL, incorporar JWT/RBAC, Docker Compose y documentación.
+Archivos intervenidos: frontend/, backend/, database/init.sql, docker-compose.yml, README.md.
+Resultado: código integrado y pruebas reproducibles; ejecución real pendiente de Docker.
+Cambios revisados por el integrante: __________________
+Evidencias (capturas, commits, comandos): ______________
+
+REGISTRO ADICIONAL (copiar por cada interacción)
+Número:
+Fecha:
+Integrante responsable:
+Herramienta/modelo:
+Objetivo:
+Prompt completo:
+Respuesta o resultado:
+Archivos modificados:
+Validación humana:
+Pruebas ejecutadas y resultados reales:
+Correcciones posteriores:
+Evidencia / commit:
+
+--- Ampliación GameZone Pro ---
+Prompt: ampliar la entrega anterior a un portal gamer con 18 tablas, flujo editorial, dashboard, reseñas, favoritos y Docker.
+Resultado: código integrado; revisar README para alcance y limitaciones.
+Fecha de prueba: __________________
+Integrante: _______________________
+Resultado real de Docker y API: _______________________
+Correcciones realizadas: _____________________________
+
+--- Consolidación Docker ---
+Fecha: 26/11/2026
+Herramienta: ChatGPT
+Prompt: revisar el proyecto actualizado completo y preparar Docker Compose sin conflictos con MySQL local, conservando Swagger, portadas y cuadrículas.
+Archivos intervenidos: docker-compose.yml, Dockerfiles, nginx.conf, .env.example, .gitignore, .dockerignore, README.md, docs/API.md, DOCKER_GUIA.md.
+Resultado: puertos externos 8080/3001/3307, comprobaciones de salud y volúmenes persistentes. Se excluyeron credenciales privadas y node_modules del ZIP.
+Validación: sintaxis y coherencia estática; ejecución real en Docker pendiente.
+Evidencias y resultados reales: ______________________

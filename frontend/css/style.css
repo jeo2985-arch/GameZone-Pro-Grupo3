@@ -1,0 +1,1756 @@
+
+/* ==========================================
+   GAMEZONE - ESTILOS GENERALES
+   HTML5 | CSS3 | FLEXBOX | RESPONSIVE
+========================================== */
+
+/* VARIABLES Y TEMAS */
+
+:root {
+    --bg: #0b0f19;
+    --surface: #151b2b;
+    --card: #1d2638;
+    --text: #f8fafc;
+    --muted: #aab4c8;
+    --violet: #8b5cf6;
+    --cyan: #00d4ff;
+    --border: rgba(170, 180, 200, .17);
+    --shadow: 0 18px 45px rgba(0, 0, 0, .2);
+    --radius: 18px;
+    --max: 1180px;
+
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --card: #e9eef7;
+    --text: #172033;
+    --muted: #526079;
+    --violet: #6d28d9;
+    --cyan: #036e9d;
+    --border: rgba(28, 44, 75, .14);
+    --shadow: 0 15px 38px rgba(41, 55, 86, .09);
+
+    color-scheme: light;
+}
+
+/* REINICIO */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+    line-height: 1.7;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--cyan);
+    outline-offset: 3px;
+}
+
+h1, h2, h3, p {
+    margin-top: 0;
+}
+
+h1, h2, h3 {
+    line-height: 1.16;
+}
+
+h1 {
+    font-size: clamp(2.5rem, 5.2vw, 4.85rem);
+    letter-spacing: -.055em;
+}
+
+h2 {
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    letter-spacing: -.035em;
+}
+
+h3 {
+    font-size: 1.2rem;
+}
+
+p {
+    color: var(--muted);
+}
+
+/* CONTENEDORES */
+
+.container {
+    width: min(var(--max), calc(100% - 44px));
+    margin-inline: auto;
+}
+
+.section {
+    padding: 86px 0;
+}
+
+.section-alt {
+    background: var(--surface);
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-weight: 800;
+    letter-spacing: .18em;
+    font-size: .75rem;
+    text-transform: uppercase;
+}
+
+.gradient-text {
+    background: linear-gradient(
+        110deg,
+        #a78bfa 5%,
+        #00d4ff 95%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 16px;
+    z-index: 100;
+
+    padding: 10px 18px;
+    background: var(--cyan);
+    color: #08111b;
+    border-radius: 8px;
+}
+
+.skip-link:focus {
+    top: 10px;
+}
+
+/* ==========================================
+   ENCABEZADO Y NAVEGACIÓN
+========================================== */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+}
+
+.header-inner,
+.brand,
+.site-nav,
+.header-actions {
+    display: flex;
+    align-items: center;
+}
+
+.header-inner {
+    min-height: 84px;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.brand {
+    gap: 10px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.brand img {
+    border-radius: 12px;
+}
+
+.brand small {
+    display: block;
+    margin-top: 5px;
+    color: var(--muted);
+    font-size: .57rem;
+    letter-spacing: .08em;
+}
+
+.brand-accent {
+    color: var(--cyan);
+}
+
+.site-nav {
+    gap: 4px;
+}
+
+.site-nav a {
+    padding: 11px 13px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: .9rem;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+    color: var(--text);
+    background: var(--card);
+}
+
+.site-nav a[aria-current="page"] {
+    box-shadow: inset 0 -2px var(--violet);
+}
+
+.header-actions {
+    gap: 8px;
+}
+
+.icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 42px;
+    height: 42px;
+
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 1.25rem;
+}
+
+.menu-toggle {
+    display: none;
+}
+
+/* ==========================================
+   ELEMENTOS GENERALES DE GAMEZONE
+========================================== */
+
+.home-hero {
+    min-height: 610px;
+    display: flex;
+    align-items: center;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(9, 12, 28, .96),
+            rgba(9, 12, 28, .2)
+        ),
+        url("../img/bannerInicio.png") center/cover no-repeat;
+}
+
+.hero-content {
+    padding: 80px 0;
+}
+
+.hero-content h1 {
+    max-width: 750px;
+}
+
+.hero-content > p {
+    max-width: 580px;
+    font-size: 1.18rem;
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 32px 0;
+}
+
+.btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 48px;
+    padding: 11px 23px;
+
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-weight: 800;
+
+    transition: transform .2s;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+}
+
+.btn-primary {
+    background: linear-gradient(110deg, #8b5cf6, #4f46e5);
+    color: #fff;
+}
+
+.btn-outline {
+    border-color: var(--violet);
+    background: rgba(139, 92, 246, .09);
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-top: 45px;
+}
+
+.hero-stats span {
+    display: flex;
+    flex-direction: column;
+}
+
+.hero-stats strong {
+    font-size: 1.7rem;
+}
+
+.text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--cyan);
+    font-weight: 800;
+}
+
+.text-link:hover {
+    text-decoration: underline;
+}
+
+.cards-flex,
+.genre-flex,
+.feature-flex,
+.news-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+
+.game-card,
+.news-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+}
+
+.game-card {
+    flex: 1 1 300px;
+}
+
+.game-item {
+    display: flex;
+    flex: 1 1 calc(33.333% - 22px);
+    min-width: 260px;
+}
+
+.game-item[hidden] {
+    display: none;
+}
+
+.game-item .game-card {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-image {
+    position: relative;
+    overflow: hidden;
+}
+
+.card-image img {
+    width: 100%;
+    aspect-ratio: 1.55;
+    object-fit: cover;
+}
+
+.card-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+
+    padding: 4px 11px;
+    border-radius: 99px;
+    background: rgba(20, 16, 43, .8);
+    color: #fff;
+    font-size: .75rem;
+}
+
+.card-content {
+    padding: 22px;
+}
+
+.genre-card,
+.feature-card,
+.info-panel {
+    padding: 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+}
+
+.genre-card {
+    flex: 1 1 190px;
+}
+
+.feature-card {
+    flex: 1 1 260px;
+}
+
+.genre-icon {
+    display: block;
+    margin-bottom: 18px;
+    font-size: 2.2rem;
+}
+
+.spotlight,
+.split {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+}
+
+.spotlight {
+    padding: 50px;
+    border-radius: 26px;
+    background: var(--surface);
+}
+
+.spotlight > div:first-child,
+.split > div {
+    flex: 1 1 60%;
+}
+
+.spotlight-art {
+    flex: 1 1 30%;
+    text-align: center;
+    font-size: 7rem;
+}
+
+.rich-list {
+    padding-left: 23px;
+    color: var(--muted);
+}
+
+.rich-list li {
+    margin-bottom: 15px;
+}
+
+/* BANNERS GENERALES */
+
+.inner-hero {
+    padding: 95px 0;
+    background:
+        linear-gradient(
+            100deg,
+            rgba(11, 15, 25, .95),
+            rgba(34, 27, 80, .85)
+        ),
+        url("../img/banner.png") center/cover no-repeat;
+    color: #fff;
+}
+
+.inner-hero h1 {
+    max-width: 900px;
+    margin: 13px 0;
+}
+
+.inner-hero p {
+    max-width: 750px;
+    color: #d5dceb;
+}
+
+/* ==========================================
+   GALERÍA - BANNER PRINCIPAL
+========================================== */
+
+.gallery-page .gallery-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    min-height: 440px;
+    width: 100%;
+    padding: 75px 0;
+
+    overflow: hidden;
+    background: #0b0f19;
+}
+
+/* IMAGEN DE FONDO */
+
+.gallery-page .gallery-banner-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    display: block;
+
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(11, 15, 25, .82) 0%,
+            rgba(28, 15, 55, .5) 46%,
+            rgba(11, 15, 25, .10) 100%
+        ),
+        url("../img/bannerGalerias.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    cursor: zoom-in;
+    transition: filter .3s ease;
+}
+
+.gallery-page .gallery-banner-image:hover {
+    filter: brightness(1.15);
+}
+
+/* CONTENIDO ENCIMA DEL BANNER */
+
+.gallery-page .gallery-hero-content {
+    position: relative;
+    z-index: 1;
+
+    pointer-events: none;
+}
+
+.gallery-page .gallery-hero h1 {
+    max-width: 770px;
+    margin: 16px 0 20px;
+
+    color: #ffffff;
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    font-weight: 900;
+}
+
+.gallery-page .gallery-hero p {
+    max-width: 630px;
+    color: #f1f5f9;
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+
+/* ETIQUETAS DEL BANNER */
+
+.gallery-page .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.gallery-page .hero-pills span {
+    padding: 8px 15px;
+
+    border: 1px solid rgba(139, 92, 246, .5);
+    border-radius: 30px;
+
+    background: rgba(11, 15, 25, .65);
+    color: #ffffff;
+
+    font-size: .85rem;
+    backdrop-filter: blur(8px);
+}
+
+/* ==========================================
+   BANNER AMPLIADO
+========================================== */
+
+.gallery-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px;
+    background: rgba(0, 0, 0, .94);
+}
+
+.gallery-lightbox:target {
+    display: flex;
+}
+
+.lightbox-background {
+    position: absolute;
+    inset: 0;
+    cursor: zoom-out;
+}
+
+.lightbox-content {
+    position: relative;
+    z-index: 1;
+
+    max-width: 95vw;
+    max-height: 90vh;
+}
+
+.lightbox-content img {
+    display: block;
+
+    max-width: 95vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.65);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: -20px;
+    right: -15px;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: #8b5cf6;
+    color: #fff;
+    border-radius: 50%;
+
+    font-size: 32px;
+    line-height: 1;
+}
+
+.lightbox-close:hover {
+    background: #6d28d9;
+}
+
+/* ==========================================
+   COLECCIÓN GAMEZONE
+========================================== */
+
+.gallery-page .gallery-section .section-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.gallery-page .gallery-section .section-head h2 {
+    max-width: 100%;
+    margin: 5px 0 8px;
+
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: -.035em;
+}
+
+.gallery-page .gallery-section .section-head p {
+    max-width: 760px;
+    margin: 0;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   FILTROS DE LA GALERÍA
+========================================== */
+
+.gallery-page .gallery-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 18px;
+    margin: 30px 0 18px;
+}
+
+.gallery-page .filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+}
+
+.gallery-page .filter-button,
+.filter-btn {
+    padding: 10px 18px;
+
+    border: 1px solid var(--border);
+    border-radius: 999px;
+
+    background: var(--card);
+    color: var(--text);
+
+    font-size: .92rem;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.gallery-page .filter-button:hover,
+.filter-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--violet);
+}
+
+.gallery-page .filter-button.is-active,
+.filter-btn.active {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #fff;
+}
+
+.gallery-page .results-count {
+    margin: 0;
+    color: var(--muted);
+    font-size: .92rem;
+}
+
+/* ==========================================
+   TARJETAS DE VIDEOJUEGOS
+========================================== */
+
+.gallery-page .game-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 22px;
+}
+
+.gallery-page .gallery-card {
+    display: flex;
+    flex: 1 1 calc(33.333% - 22px);
+    flex-direction: column;
+
+    min-width: 250px;
+    max-width: calc(33.333% - 14.7px);
+
+    overflow: hidden;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    background: var(--card);
+    box-shadow: var(--shadow);
+
+    transition: transform .22s, box-shadow .22s;
+}
+
+.gallery-page .gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 22px 46px rgba(0,0,0,.25);
+}
+
+.gallery-page .gallery-card[hidden] {
+    display: none !important;
+}
+
+/* PORTADAS */
+
+.gallery-page .game-cover {
+    position: relative;
+    overflow: hidden;
+}
+
+.gallery-page .game-image-link {
+    display: block;
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.gallery-page .game-cover img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.55;
+
+    object-fit: cover;
+    transition: transform .35s;
+}
+
+.gallery-page .gallery-card:hover .game-cover img {
+    transform: scale(1.05);
+}
+
+/* ETIQUETA DE CATEGORÍA */
+
+.gallery-page .cover-tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+
+    padding: 4px 11px;
+    border-radius: 999px;
+
+    background: rgba(20, 16, 43, .85);
+    color: #fff;
+
+    font-size: .75rem;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+/* INFORMACIÓN */
+
+.gallery-page .game-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+
+    padding: 21px;
+}
+
+.gallery-page .game-info h3 {
+    margin: 0 0 10px;
+    font-size: 1.2rem;
+}
+
+.gallery-page .game-info p {
+    margin: 0 0 10px;
+    font-size: .9rem;
+}
+
+.gallery-page .game-info p:last-child {
+    margin-bottom: 0;
+}
+
+.gallery-page .game-platform {
+    color: var(--cyan);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.gallery-page .empty-state {
+    padding: 28px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+
+    text-align: center;
+}
+
+.gallery-page .gallery-note {
+    margin-top: 30px;
+    font-size: .82rem;
+}
+
+/* ==========================================
+   VISOR AMPLIADO DE PORTADAS
+========================================== */
+
+.game-image-viewer {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+
+    padding: 30px;
+    border: none;
+
+    background: rgba(0, 0, 0, .94);
+    color: #fff;
+
+    overflow: auto;
+}
+
+.game-image-viewer[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.game-image-viewer::backdrop {
+    background: rgba(0, 0, 0, .85);
+}
+
+.game-image-viewer img {
+    display: block;
+    width: auto;
+    height: auto;
+
+    max-width: 95vw;
+    max-height: 88vh;
+
+    object-fit: contain;
+
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.65);
+}
+
+.viewer-close {
+    position: fixed;
+    top: 22px;
+    right: 25px;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 45px;
+    height: 45px;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--violet);
+    color: #fff;
+
+    font-size: 30px;
+    cursor: pointer;
+}
+
+/* ==========================================
+   NOTICIAS
+========================================== */
+
+.news-card {
+    display: flex;
+    flex: 1 1 calc(50% - 22px);
+    flex-direction: column;
+    max-width: calc(50% - 11px);
+}
+
+.news-card img {
+    width: 100%;
+    aspect-ratio: 2.15;
+    object-fit: cover;
+}
+
+.news-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 24px;
+}
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 12px;
+    font-size: .75rem;
+    color: var(--muted);
+}
+
+.article-meta span {
+    color: var(--cyan);
+    font-weight: 800;
+}
+
+.news-content h3 {
+    font-size: 1.28rem;
+}
+
+.news-content p {
+    font-size: .92rem;
+}
+
+.news-content > .text-link {
+    margin-top: auto;
+}
+
+/* ==========================================
+   CONTACTO
+========================================== */
+
+.contact-flex {
+    display: flex;
+    align-items: flex-start;
+    gap: 45px;
+}
+
+.contact-form-wrap {
+    flex: 1 1 65%;
+    min-width: 0;
+}
+
+.contact-aside {
+    display: flex;
+    flex: 1 1 35%;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.form-field {
+    margin-bottom: 21px;
+}
+
+.form-field label:not(.checkbox-label) {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 700;
+}
+
+.form-field input:not([type="checkbox"]),
+.form-field select,
+.form-field textarea {
+    display: block;
+    width: 100%;
+    padding: 12px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+    color: var(--text);
+}
+
+.form-field textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.form-field input.invalid,
+.form-field select.invalid,
+.form-field textarea.invalid,
+.form-field [aria-invalid="true"] {
+    border-color: #fb7185;
+}
+
+.field-error {
+    display: block;
+    min-height: 18px;
+    color: #fb7185;
+    font-size: .83rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.checkbox-label input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--violet);
+}
+
+.form-feedback.success {
+    color: #34d399;
+}
+
+.form-feedback.error {
+    color: #fb7185;
+}
+
+/* ==========================================
+   PIE DE PÁGINA
+========================================== */
+
+.site-footer {
+    padding: 60px 0 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.footer-flex {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 40px;
+}
+
+.footer-flex > div {
+    flex: 1 1 230px;
+}
+
+.footer-brand {
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.footer-flex h2 {
+    margin: 6px 0 18px;
+    font-size: 1rem;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.footer-links a:hover {
+    color: var(--cyan);
+}
+
+.footer-bottom {
+    margin-top: 35px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+/* ==========================================
+   GAMEZONE - INTEGRANTES DEL PROYECTO
+========================================== */
+
+.proyecto-academico h3 {
+    margin-top: 22px;
+    margin-bottom: 12px;
+
+    color: var(--cyan);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lista-integrantes {
+    margin: 0;
+    padding-left: 22px;
+
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.9;
+}
+
+.lista-integrantes li {
+    padding-left: 4px;
+    margin-bottom: 5px;
+}
+
+.lista-integrantes li::marker {
+    color: var(--violet);
+    font-weight: 800;
+}
+
+/* ==========================================
+   RESPONSIVE - TABLET
+========================================== */
+
+@media (max-width: 1023px) {
+
+    .header-inner {
+        flex-wrap: wrap;
+        padding: 12px 0;
+    }
+
+    .gallery-page .gallery-card {
+        flex-basis: calc(50% - 22px);
+        max-width: calc(50% - 11px);
+    }
+
+    .site-nav {
+        justify-content: center;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE - MÓVIL
+========================================== */
+
+@media (max-width: 767px) {
+
+    .container {
+        width: calc(100% - 30px);
+    }
+
+    .header-inner {
+        min-height: 72px;
+    }
+
+    .brand {
+        font-size: 1.12rem;
+    }
+
+    .brand img {
+        width: 37px;
+        height: 37px;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+    }
+
+    .site-nav {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 100%;
+
+        padding: 16px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    .site-nav.is-open {
+        display: flex;
+    }
+
+    .section {
+        padding: 58px 0;
+    }
+
+    .gallery-page .gallery-hero {
+        min-height: 370px;
+        padding: 55px 0;
+    }
+
+    .gallery-page .gallery-hero h1 {
+        font-size: 2.3rem;
+    }
+
+    .gallery-page .gallery-hero p {
+        font-size: .95rem;
+    }
+
+    .gallery-page .gallery-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .gallery-page .gallery-card {
+        flex-basis: calc(50% - 22px);
+        max-width: calc(50% - 11px);
+        min-width: 210px;
+    }
+
+    .news-card {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
+
+    .spotlight,
+    .split,
+    .contact-flex {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .contact-form-wrap,
+    .contact-aside {
+        width: 100%;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE - MÓVIL PEQUEÑO
+========================================== */
+
+@media (max-width: 480px) {
+
+    .gallery-page .gallery-hero {
+        min-height: 350px;
+    }
+
+    .gallery-page .gallery-hero h1 {
+        font-size: 2rem;
+    }
+
+    .gallery-page .hero-pills span {
+        font-size: .74rem;
+    }
+
+    .gallery-page .gallery-card {
+        flex-basis: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .gallery-page .filter-button {
+        padding: 9px 14px;
+    }
+
+    .lightbox-content img {
+        max-width: 94vw;
+    }
+
+    .footer-flex {
+        gap: 24px;
+    }
+
+}
+
+/* ==========================================
+   ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+
+}
+
+
+/* =============================================
+   GAMEZONE - ESTILOS COMPLEMENTARIOS
+   Agregar al final de style.css
+   No reemplaza los estilos existentes
+============================================= */
+
+/* 1. ACERCA DE - LÍNEA DE TIEMPO */
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+    margin-top: 36px;
+    padding-left: 22px;
+    border-left: 3px solid var(--violet);
+}
+
+.timeline article {
+    position: relative;
+    padding: 0 0 24px 26px;
+}
+
+.timeline article::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 4px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    border: 4px solid var(--violet);
+    background: var(--bg);
+}
+
+.timeline span {
+    color: var(--cyan);
+    font-weight: 900;
+}
+
+.timeline h3 {
+    margin: 7px 0;
+}
+
+.timeline p {
+    margin-bottom: 0;
+}
+
+/* 2. CONTACTO - BANNER PERSONALIZADO */
+
+.inner-hero.contact-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 86px 0 78px;
+    background:
+        linear-gradient(
+            105deg,
+            rgba(11,15,25,.97) 0%,
+            rgba(21,27,43,.91) 56%,
+            rgba(45,29,89,.72) 100%
+        ),
+        url("../img/banner.png")
+        center / cover no-repeat;
+}
+
+.contact-hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+.contact-hero .eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+}
+
+.contact-hero .hero-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.contact-hero .hero-pills span {
+    padding: 7px 12px;
+    border: 1px solid rgba(170,180,200,.25);
+    border-radius: 999px;
+    background: rgba(21,27,43,.65);
+    color: #e6eaf3;
+    font-size: .8rem;
+}
+
+.contact-section {
+    padding-top: 68px;
+}
+
+.contact-section .section-head {
+    display: block;
+    margin-bottom: 28px;
+}
+
+.contact-section .section-head h2 {
+    margin-top: 10px;
+}
+
+/* 3. CONTACTO - PANELES Y DETALLES */
+
+.contact-aside .info-panel {
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform .2s, border-color .2s;
+}
+
+.contact-aside .info-panel:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139,92,246,.42);
+}
+
+.contact-detail {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.contact-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 40px;
+    height: 40px;
+    border: 1px solid rgba(0,212,255,.2);
+    border-radius: 12px;
+    background: rgba(0,212,255,.08);
+    color: var(--cyan);
+}
+
+.contact-detail strong {
+    display: block;
+    font-size: .88rem;
+}
+
+.contact-detail span {
+    display: block;
+    color: var(--muted);
+    font-size: .83rem;
+    overflow-wrap: anywhere;
+}
+
+.contact-note {
+    padding: 15px 17px;
+    border: 1px solid rgba(139,92,246,.24);
+    border-radius: 14px;
+    background: rgba(139,92,246,.08);
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+/* 4. CONTACTO - VALIDACIONES */
+
+.form-field input[aria-invalid="true"],
+.form-field textarea[aria-invalid="true"],
+.form-field select[aria-invalid="true"],
+.checkbox-label input[aria-invalid="true"] {
+    border-color: #fb7185;
+}
+
+.form-field .checkbox-label {
+    line-height: 1.5;
+}
+
+.form-field .btn {
+    min-width: 190px;
+}
+
+/* 5. VENTANA MODAL DE VIDEOJUEGOS */
+
+.game-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.game-modal.is-open {
+    display: flex;
+}
+
+.game-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(3,7,18,.82);
+    backdrop-filter: blur(8px);
+}
+
+.game-modal-content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    max-width: 1060px;
+    min-height: 450px;
+    overflow: hidden;
+    color: #f4f6ff;
+    background: #151b2b;
+    border: 1px solid #5942a0;
+    border-radius: 30px;
+    box-shadow: 0 25px 80px rgba(0,0,0,.5);
+    animation: modal-entrada .25s ease;
+}
+
+.game-modal-image {
+    flex: 1 1 50%;
+    min-width: 0;
+    background: linear-gradient(
+        135deg, #291450, #164f80
+    );
+}
+
+.game-modal-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 450px;
+    object-fit: cover;
+}
+
+.game-modal-info {
+    display: flex;
+    flex: 1 1 50%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-width: 0;
+    padding: 55px 40px 40px;
+}
+
+.modal-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 24px;
+    color: #08d8f7;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.modal-line {
+    width: 33px;
+    height: 2px;
+    background: #9364ff;
+}
+
+.game-modal-info h2 {
+    margin: 0 0 14px;
+    color: #f5f6ff;
+    font-size: clamp(28px,4vw,42px);
+}
+
+.modal-category {
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 8px 13px;
+    color: #00d9ff;
+    background: rgba(0,204,255,.12);
+    border: 1px solid rgba(0,204,255,.3);
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.game-modal-info p {
+    margin: 0 0 22px;
+    color: #aeb8cc;
+    font-size: 17px;
+    line-height: 1.9;
+    white-space: pre-line;
+}
+
+.modal-news-button {
+    display: inline-block;
+    padding: 17px 28px;
+    color: #071326;
+    background: linear-gradient(
+        110deg,#8561ff,#00d4ff
+    );
+    border-radius: 15px;
+    font-weight: 800;
+    transition: transform .2s;
+}
+
+.modal-news-button:hover {
+    transform: translateY(-3px);
+}
+
+.game-modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    color: white;
+    background: #0d1220;
+    border: 1px solid #30394d;
+    border-radius: 50%;
+    font-size: 30px;
+    cursor: pointer;
+}
+
+body.modal-abierto {
+    overflow: hidden;
+}
+
+@keyframes modal-entrada {
+    from {
+        opacity: 0;
+        transform: scale(.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 6. RESPONSIVE DE LOS ELEMENTOS NUEVOS */
+
+@media (max-width: 767px) {
+
+    .inner-hero.contact-hero {
+        padding: 66px 0 58px;
+    }
+
+    .contact-section {
+        padding-top: 48px;
+    }
+
+    .game-modal {
+        padding: 12px;
+        overflow-y: auto;
+    }
+
+    .game-modal-content {
+        flex-direction: column;
+        max-width: 480px;
+        max-height: 95vh;
+        overflow-y: auto;
+        border-radius: 22px;
+    }
+
+    .game-modal-image {
+        flex: 0 0 250px;
+    }
+
+    .game-modal-image img {
+        min-height: 220px;
+        height: 250px;
+    }
+
+    .game-modal-info {
+        padding: 28px 24px;
+    }
+
+    .game-modal-info p {
+        font-size: 15px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .contact-hero .hero-pills {
+        gap: 7px;
+    }
+
+    .contact-hero .hero-pills span {
+        font-size: .74rem;
+    }
+
+    .contact-form-wrap .btn {
+        width: 100%;
+    }
+}
+
+/* ==========================================
+   GALERÍA - BANNER SIN AMPLIACIÓN
+========================================== */
+
+.gallery-page .gallery-banner-image {
+    cursor: default;
+    pointer-events: none;
+    filter: none;
+    transform: none;
+}
+
+.gallery-page .gallery-banner-image:hover {
+    filter: none;
+    transform: none;
+}
+
+/* FIN DEL CSS - GAMEZONE */
