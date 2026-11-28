@@ -9,7 +9,8 @@ async function proProfile(root) {
  let current=p.avatar || 'img/logo.svg';
  const img=el('img'); img.src=imageURL(current); img.alt='Foto de perfil'; img.className='pro-avatar';
  img.onerror=()=>{if(!img.src.endsWith('/img/logo.svg'))img.src='img/logo.svg';};
- s.append(img,el('p',p.nombre+' · '+p.rol),el('p',p.correo || ''));
+ const heading=el('p',p.nombre+' · '+p.rol);s.append(img,heading,el('p',p.correo || ''));
+ const name=field(f,'nombre','Nombre de usuario',p.nombre);name.minLength=3;name.maxLength=100;
  const bio=field(f,'biografia','Biografía',p.biografia || '','textarea'); bio.required=false; bio.maxLength=500;
  const label=el('label','Foto de perfil (JPG, PNG, WEBP · máximo 5 MB)'), file=el('input');
  file.type='file'; file.accept='image/jpeg,image/png,image/webp'; label.append(file); f.append(label);
@@ -24,12 +25,13 @@ async function proProfile(root) {
  const restore=button('Usar imagen predeterminada',()=>{release();file.value='';reset=true;img.src='img/logo.svg';});
  const b=el('button','Guardar perfil','btn btn-primary'); b.type='submit';f.append(restore,b);s.append(f);
  formHandler(f,async()=>{
-  const chosen=file.files[0],biografia=bio.value; file.disabled=true;restore.disabled=true;bio.disabled=true;
+  const chosen=file.files[0],biografia=bio.value,nombre=name.value; file.disabled=true;restore.disabled=true;bio.disabled=true;name.disabled=true;
   try {
    const avatar=chosen?await uploadCover(chosen,'/perfil/avatar'):(reset?'img/logo.svg':current);
-   await api('/perfil',{method:'PUT',body:{biografia,avatar},privateRoute:true});
+   const updated=await api('/perfil',{method:'PUT',body:{biografia,avatar,nombre},privateRoute:true});
+   name.value=updated.nombre;user.nombre=updated.nombre;heading.textContent=updated.nombre+' · '+p.rol;if($('#session-link'))$('#session-link').textContent=updated.nombre;
    current=avatar;reset=false;release();file.value='';img.src=imageURL(current);notice('Perfil actualizado');
-  }finally{file.disabled=false;restore.disabled=false;bio.disabled=false;}
+  }finally{file.disabled=false;restore.disabled=false;bio.disabled=false;name.disabled=false;}
  });
 }
 async function proCommunity(root){const s=proSection(root,'Mis favoritos'),games=await api('/favoritos',{privateRoute:true});for(const g of games){const r=el('div',undefined,'app-actions');r.append(el('span',g.titulo),button('Quitar',async()=>{await api('/favoritos/'+g.id,{method:'DELETE',privateRoute:true});r.remove();}));s.append(r);}if(!games.length)s.append(el('p','Guarda tus juegos desde la galería.'));const n=proSection(root,'Notificaciones'),notes=await api('/notificaciones',{privateRoute:true});for(const v of notes){const r=el('div',undefined,'app-actions');r.append(el('span',v.mensaje));if(!v.leida)r.append(button('Marcar leída',async()=>{await api('/notificaciones/'+v.id,{method:'PUT',privateRoute:true});r.lastChild.remove();}));n.append(r);}}

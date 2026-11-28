@@ -8,7 +8,15 @@ const jwt = require('jsonwebtoken');
 // 2. Inicialización y configuración
 // ============================================================
 const app = express();
-const { randomUUID } = require('node:crypto');
+// cPanel/Passenger may forward the mounted URI with or without its prefix.
+app.use((req, res, next) => {
+    if (/^\/backend(?=\/|\?|$)/.test(req.url)) {
+        req.url = req.url.slice('/backend'.length);
+        if (!req.url.startsWith('/')) req.url = '/' + req.url;
+    }
+    next();
+});
+const { randomUUID, randomBytes, createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const uploadDir = path.resolve(__dirname, '../uploads');
@@ -148,15 +156,70 @@ const loginLimit = (req, res, next) => {
 app.post('/api/auth/login', loginLimit, wrap(async (req, res) => {
     const correo = email(req.body.correo);
     const password = str(req.body.password, 1, 72);
-    const row = await one('SELECT id,password_hash FROM usuarios WHERE correo=? AND activo=1', [correo]);
-    if (!row || !await bcrypt.compare(password, row.password_hash))
-        fail(401, 'Credenciales incorrectas');
-    const usuario = await one(userSQL + ' WHERE u.id=?', [row.id]);
-    const sid = randomUUID();
-    await query('INSERT INTO sesiones(id,usuario_id,expira_at) VALUES (?,?,DATE_ADD(NOW(),INTERVAL 2 HOUR))', [sid, row.id]);
-    res.json({ token: jwt.sign({ sub: String(row.id), sid }, secret, { algorithm: 'HS256', expiresIn: '2h' }), usuario });
+    const result = await tx(async db => {
+        const row = await one('SELECT id,password_hash FROM usuarios WHERE correo=? AND activo=1 FOR UPDATE', [correo], db);
+        if (!row || !await bcrypt.compare(password, row.password_hash))
+            fail(401, 'Credenciales incorrectas');
+        const usuario = await one(userSQL + ' WHERE u.id=?', [row.id], db);
+        const sid = randomUUID();
+        await query('INSERT INTO sesiones(id,usuario_id,expira_at) VALUES (?,?,DATE_ADD(NOW(),INTERVAL 2 HOUR))', [sid, row.id], db);
+        return { token: jwt.sign({ sub: String(row.id), sid }, secret, { algorithm: 'HS256', expiresIn: '2h' }), usuario };
+    });
+    res.json(result);
 }));
 app.get('/api/auth/me', auth, (req, res) => res.json(req.user));
+
+// Recuperación asistida: el administrador verifica la identidad por un canal privado.
+// El código se entrega una sola vez y sólo se almacena su SHA-256.
+const recoveryHash = code => createHash('sha256').update(code, 'utf8').digest('hex');
+app.post('/api/auth/forgot-password', loginLimit, wrap(async (req, res) => {
+    const correo = email(req.body.correo);
+    await query(`UPDATE usuarios SET recovery_requested_at=NOW()
+        WHERE correo=? AND activo=1 AND (recovery_requested_at IS NULL OR recovery_requested_at < DATE_SUB(NOW(),INTERVAL 10 MINUTE))`, [correo]);
+    res.json({message:'Si la cuenta está disponible, se registró la solicitud. Contacta al administrador por un canal privado para verificar tu identidad.'});
+}));
+app.get('/api/usuarios/recuperaciones', auth, roles('admin'), wrap(async (req, res) => {
+    res.json(await query(`SELECT id,recovery_requested_at FROM usuarios WHERE activo=1 AND recovery_requested_at IS NOT NULL`));
+}));
+app.post('/api/usuarios/:id/recuperacion', auth, roles('admin'), wrap(async (req, res) => {
+    const uid=id(req.params.id);
+    if(req.body.identidad_verificada !== true) fail(400,'Debes verificar la identidad antes de emitir un código');
+    const code=randomBytes(32).toString('hex');
+    await tx(async db=>{
+        const u=await one('SELECT id,activo,recovery_requested_at FROM usuarios WHERE id=? FOR UPDATE',[uid],db);
+        if(!u || !u.activo || !u.recovery_requested_at) fail(400,'No hay una solicitud activa');
+        await query('UPDATE usuarios SET recovery_token_hash=?, recovery_expires_at=DATE_ADD(NOW(),INTERVAL 30 MINUTE), recovery_requested_at=NULL WHERE id=?',[recoveryHash(code),uid],db);
+        await audit(db,req.user,'RECUPERACION','usuarios',uid);
+    });
+    res.set('Cache-Control','no-store').json({codigo:code, minutos:30});
+}));
+app.post('/api/auth/reset-password', loginLimit, wrap(async (req,res)=>{
+    const correo=email(req.body.correo), code=str(req.body.codigo,64,64), password=str(req.body.password,12,72);
+    if(!/^[a-f0-9]{64}$/.test(code) || Buffer.byteLength(password)>72 || password!==req.body.password) fail(400,'Código o contraseña inválidos');
+    // Verificación preliminar antes de BCrypt; la verificación definitiva es transaccional.
+    const digest=recoveryHash(code);
+    const found=await one('SELECT id FROM usuarios WHERE correo=? AND activo=1 AND recovery_token_hash=? AND recovery_expires_at>NOW()',[correo,digest]);
+    if(!found) fail(400,'Código inválido o vencido');
+    const hash=await bcrypt.hash(password,12);
+    await tx(async db=>{
+        const u=await one('SELECT id FROM usuarios WHERE id=? AND activo=1 AND recovery_token_hash=? AND recovery_expires_at>NOW() FOR UPDATE',[found.id,digest],db);
+        if(!u) fail(400,'Código inválido o vencido');
+        await query('UPDATE usuarios SET password_hash=?,recovery_token_hash=NULL,recovery_expires_at=NULL,recovery_requested_at=NULL WHERE id=?',[hash,u.id],db);
+        await query('UPDATE sesiones SET revocada_at=NOW() WHERE usuario_id=? AND revocada_at IS NULL',[u.id],db);
+        await audit(db,u,'RESET_PASSWORD','usuarios',u.id);
+    });
+    res.set('Cache-Control','no-store').json({message:'Contraseña actualizada. Inicia sesión nuevamente.'});
+}));
+app.patch('/api/usuarios/:id/nombre', auth, roles('admin'), wrap(async (req,res)=>{
+    const uid=id(req.params.id), nombre=str(req.body.nombre,3,100);
+    await tx(async db=>{
+        if(!await one('SELECT id FROM usuarios WHERE id=? FOR UPDATE',[uid],db)) fail(404,'Usuario no encontrado');
+        await query('UPDATE usuarios SET nombre=? WHERE id=?',[nombre,uid],db);
+        await audit(db,req.user,'NOMBRE','usuarios',uid,{nombre});
+    });
+    res.json({message:'Nombre actualizado'});
+}));
+
 // ============================================================
 // 10. Administración de usuarios y roles
 // ============================================================
@@ -415,5 +478,5 @@ app.use((err, req, res, next) => {
 // ============================================================
 // 19. Arranque del servidor
 // ============================================================
-const port = Number(process.env.GAMEZONE_PORT || 3000);
+const port = Number(process.env.PORT || process.env.GAMEZONE_PORT || 3000);
 app.listen(port, '0.0.0.0', () => console.log(`GameZone API :${port}`));

@@ -2,13 +2,13 @@
   "openapi": "3.0.3",
   "info": {
     "title": "GameZone Pro API REST",
-    "version": "2.0.0",
+    "version": "3.2.0",
     "description": "Grupo 3 · Programación Web II. API MySQL con JWT y control de roles. Las operaciones de escritura modifican la base de datos real de la instancia. Utilice cuentas y registros de prueba."
   },
   "servers": [
     {
       "url": "/",
-      "description": "Servidor actual"
+      "description": "Docker local / mismo origen"
     }
   ],
   "paths": {
@@ -4953,6 +4953,11 @@
                   "avatar": {
                     "type": "string",
                     "description": "Ruta local img/... o ruta /uploads/... existente, devuelta por POST /api/perfil/avatar."
+                  },
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
                   }
                 },
                 "required": [
@@ -5839,6 +5844,274 @@
             }
           }
         }
+      }
+    },
+    "/api/auth/forgot-password": {
+      "post": {
+        "summary": "Solicitar recuperación asistida (no envía correo)",
+        "tags": [
+          "Recuperación y usuarios"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correo": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                },
+                "required": [
+                  "correo"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/reset-password": {
+      "post": {
+        "summary": "Restablecer contraseña con código de un solo uso",
+        "tags": [
+          "Recuperación y usuarios"
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "correo": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "codigo": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  },
+                  "password": {
+                    "type": "string",
+                    "format": "password",
+                    "minLength": 12,
+                    "maxLength": 72
+                  }
+                },
+                "required": [
+                  "correo",
+                  "codigo",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/recuperaciones": {
+      "get": {
+        "summary": "Listar solicitudes pendientes (administrador)",
+        "tags": [
+          "Recuperación y usuarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/recuperacion": {
+      "post": {
+        "summary": "Emitir código tras verificar identidad (administrador)",
+        "tags": [
+          "Recuperación y usuarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "identidad_verificada": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "identidad_verificada"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/api/usuarios/{id}/nombre": {
+      "patch": {
+        "summary": "Modificar nombre visible (administrador)",
+        "tags": [
+          "Recuperación y usuarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "401": {
+            "description": "No autenticado"
+          },
+          "403": {
+            "description": "Sin permiso"
+          },
+          "429": {
+            "description": "Demasiadas solicitudes"
+          },
+          "500": {
+            "description": "Error interno"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nombre": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "nombre"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
       }
     }
   },

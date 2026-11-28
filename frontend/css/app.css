@@ -1,2 +1,44 @@
 .app-main{padding-block:45px;min-height:70vh}.app-main h1{margin-bottom:18px}.app-main h2{margin:25px 0 12px}.app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;margin:24px 0}.app-card,.app-form{border:1px solid var(--border);border-radius:14px;padding:20px;background:var(--surface,var(--bg));overflow-wrap:anywhere}.app-card img{width:100%;height:180px;object-fit:cover;border-radius:10px}.app-card p{white-space:pre-wrap;margin:10px 0}.app-meta{font-size:.85rem;color:var(--muted)}.app-form{display:grid;gap:14px;max-width:680px;margin:20px 0}.app-form label{display:grid;gap:6px}.app-main input,.app-main textarea,.app-main select{width:100%;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}.app-main textarea{min-height:130px}.app-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}.app-actions select,.app-actions input{width:auto;max-width:100%}.app-footer{padding:30px 0;color:var(--muted)}.app-main [hidden]{display:none!important}.spinner{display:inline-block;width:20px;height:20px;border:3px solid #888;border-top-color:#22d3ee;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}#notice{padding:8px 0;min-height:28px}#notice.error{color:#ef7777}#notice.success{color:#20bfa0}.app-card h3{margin:10px 0}.app-main button:disabled{opacity:.5;cursor:wait}.app-comment{border-top:1px solid var(--border);padding:8px 0}.app-main details{margin-top:12px}.app-main summary{cursor:pointer}.app-main .btn{white-space:normal}
 .pro-section{margin:22px 0;padding:22px;border:1px solid var(--border);border-radius:16px;background:var(--surface,var(--bg))}.pro-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.pro-kpi{padding:18px;border:1px solid var(--border);border-left:4px solid #8b5cf6;border-radius:12px;display:grid;gap:8px}.pro-kpi strong{font-size:2rem;color:#a78bfa}.pro-kpi span{text-transform:capitalize}.pro-bar-row{display:grid;grid-template-columns:120px 1fr 30px;align-items:center;gap:10px;margin:10px 0}.pro-bar{background:linear-gradient(90deg,#7c3aed,#22d3ee);height:16px;border-radius:8px}.pro-scroll{overflow:auto}.pro-table{border-collapse:collapse;width:100%;margin:12px 0}.pro-table th,.pro-table td{padding:10px;text-align:left;border-bottom:1px solid var(--border)}.pro-state{font-weight:700;color:#a78bfa}.pro-avatar{width:90px;height:90px;object-fit:cover;border-radius:50%}@media print{.site-header,.app-actions,button,#records,#admin,#taxonomy,#record-form,.app-footer{display:none!important}body{background:white!important;color:black!important}.pro-section{border:none;color:black;background:white}}
+
+/* Catálogo: columnas estables incluso al filtrar */
+.game-catalog {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
+.game-catalog .game-preview {display:flex;flex-direction:column;min-width:0;}
+.game-catalog .game-preview>img {width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:var(--bg);}
+.game-catalog .game-preview h3 {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;min-height:2.8em;}
+.game-catalog .game-preview .app-meta {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;min-height:2.8em;}
+.game-catalog .game-excerpt {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;min-height:4.5em;max-height:4.5em;}
+.game-catalog .game-more {margin-top:auto;align-self:flex-start;}
+@media(max-width:900px){.game-catalog{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.game-catalog{grid-template-columns:minmax(0,1fr);}}
+.game-detail {max-width:900px;margin:20px auto;}
+.game-detail>img {display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--bg);}
+.game-detail>p {overflow-wrap:anywhere;}
+/* Ojo accesible, integrado al campo de contraseña */
+.password-field {display:block;position:relative;min-width:0;}
+.app-main .password-field>input {padding-right:52px;}
+.password-field .password-eye {position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:6px;color:var(--text);background:transparent;cursor:pointer;}
+.password-eye:hover {background:var(--border);}
+.password-eye:focus-visible {outline:2px solid var(--cyan);outline-offset:1px;}
+
+/* Noticias: vista previa uniforme y lectura independiente */
+.news-catalog{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;}
+.news-catalog .news-preview{display:flex;flex-direction:column;min-width:0;}
+.news-preview>img{width:100%;height:auto;aspect-ratio:16/10;object-fit:contain;background:var(--bg);}
+.news-preview h3,.news-preview .app-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;height:2.8em;}
+.news-preview .news-excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;height:4.5em;}
+.news-preview .news-more{margin-top:auto;align-self:flex-start;}
+.news-detail{max-width:900px;margin:20px auto;}
+.news-detail>img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:var(--bg);}
+.news-detail>p{line-height:1.75;overflow-wrap:anywhere;}
+@media(max-width:900px){.news-catalog{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:560px){.news-catalog{grid-template-columns:minmax(0,1fr);}}
+
+/* V3.2: control de contraseña integrado en HTML */
+.app-main .password-field{display:block;position:relative;width:100%;}
+.app-main .password-field>input{box-sizing:border-box;width:100%;padding-right:52px;}
+.app-main .password-field>.password-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:36px;padding:0;border:0;background:transparent;color:var(--text,#94a3b8);cursor:pointer;z-index:2;}
+.password-eye svg{display:block;width:22px;height:22px;pointer-events:none;}
+.password-eye .eye-slash{display:none;}
+.password-eye.is-visible .eye-slash{display:block;}
+.password-field input::-ms-reveal,.password-field input::-ms-clear{display:none;}

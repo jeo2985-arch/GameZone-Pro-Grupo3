@@ -1754,3 +1754,9 @@ body.modal-abierto {
 }
 
 /* FIN DEL CSS - GAMEZONE */
+
+/* Consolas: fotografías proporcionadas y adaptables */
+.console-timeline .timeline-entry {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:24px;align-items:center;padding-bottom:32px;}
+.console-timeline .console-photo {width:100%;max-width:280px;margin:0;justify-self:center;}
+.console-timeline .console-photo img {display:block;width:100%;height:175px;object-fit:contain;border-radius:12px;}
+@media(max-width:700px){.console-timeline .timeline-entry{grid-template-columns:minmax(0,1fr);gap:12px;}.console-timeline .console-photo{justify-self:start;}}

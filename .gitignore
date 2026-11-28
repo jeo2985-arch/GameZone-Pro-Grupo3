@@ -30,3 +30,6 @@ backups/
 
 # Cobertura de pruebas
 coverage/
+
+# Respaldos comprimidos
+*.tar.gz

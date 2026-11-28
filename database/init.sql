@@ -34,7 +34,10 @@ INSERT INTO comentarios(articulo_id,usuario_id,contenido) VALUES (1,4,'Excelente
 CREATE TABLE mensajes_contacto (id INT PRIMARY KEY AUTO_INCREMENT, usuario_id INT NULL, nombre VARCHAR(100) NOT NULL, correo VARCHAR(150) NOT NULL, asunto VARCHAR(150) NOT NULL, categoria VARCHAR(40) NOT NULL, mensaje TEXT NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL) ENGINE=InnoDB;
 
 -- GameZone Pro: extensiones relacionales
-ALTER TABLE usuarios ADD activo BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE usuarios ADD activo BOOLEAN NOT NULL DEFAULT TRUE,
+ ADD COLUMN recovery_requested_at DATETIME NULL,
+ ADD COLUMN recovery_token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+ ADD COLUMN recovery_expires_at DATETIME NULL;
 ALTER TABLE articulos ADD estado ENUM('borrador','revision','publicado','rechazado') NOT NULL DEFAULT 'publicado', ADD aprobado_por INT NULL, ADD publicado_at DATETIME NULL, ADD eliminado_at DATETIME NULL, ADD FOREIGN KEY(aprobado_por) REFERENCES usuarios(id), ADD INDEX idx_art_estado(estado,eliminado_at);
 ALTER TABLE videojuegos ADD eliminado_at DATETIME NULL;
 CREATE TABLE perfiles (usuario_id INT PRIMARY KEY, biografia VARCHAR(500) NOT NULL DEFAULT '', avatar VARCHAR(500) NOT NULL DEFAULT 'img/logo.svg', FOREIGN KEY(usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE);

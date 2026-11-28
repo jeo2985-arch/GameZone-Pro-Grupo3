@@ -1,8 +1,6 @@
 'use strict';
-// API: Live Server usa el backend local; Nginx usa el proxy de Docker.
-const API_BASE = ['localhost', '127.0.0.1'].includes(location.hostname) && ['5500', '5501', '5502'].includes(location.port)
-    ? 'http://localhost:3000/api'
-    : '/api';
+// Docker: Nginx expone la API en el mismo origen.
+const API_BASE = '/api';
 const $ = s => document.querySelector(s), token = () => localStorage.getItem('gamezone_token');
 const page = location.pathname.split('/').pop() || 'index.html';
 const panelView = document.body.dataset.panelView;
@@ -128,18 +126,21 @@ function formHandler(form, fn) {
 // Tarjetas de artículos y videojuegos
 // ============================================================
 function card(r, kind, manage = false) {
-    const c = el('article', undefined, 'app-card');
-    if (r.imagen) {
+    const galleryPreview = page === 'gallery.html' && kind === 'videojuegos' && !manage;
+    const newsPreview = page === 'news.html' && kind === 'articulos' && !manage;
+    const c = el('article', undefined, 'app-card' + (galleryPreview ? ' game-preview' : newsPreview ? ' news-preview' : page === 'noticia.html' ? ' news-detail' : ''));
+    if (r.imagen || galleryPreview || newsPreview) {
         const img = el('img');
-        img.src = imageURL(r.imagen);
+        img.src = imageURL(r.imagen || 'img/logo.svg');
         img.alt = r.titulo;
         img.loading = 'lazy';
+        if (galleryPreview || newsPreview) img.onerror = () => { img.onerror = null; img.src = 'img/logo.svg'; };
         c.append(img);
     }
-    c.append(el('h3', r.titulo), el('p', `Autor: ${r.autor} · Categoría: ${r.categoria}${r.editor ? ' · Editado por: ' + r.editor : ''}`, 'app-meta'), el('p', kind === 'articulos' ? r.contenido : r.descripcion));
+    c.append(el('h3', r.titulo), el('p', `Autor: ${r.autor} · Categoría: ${r.categoria}${r.editor ? ' · Editado por: ' + r.editor : ''}`, 'app-meta'), el('p', newsPreview ? String(r.contenido || '').replace(/\s+/g, ' ').trim() : kind === 'articulos' ? r.contenido : r.descripcion, galleryPreview ? 'game-excerpt' : newsPreview ? 'news-excerpt' : undefined));
     if (kind === 'videojuegos')
         c.append(el('p', `${r.genero} · ${r.plataforma}`, 'app-meta'));
-    else {
+    else if (!newsPreview) {
         c.append(el('p', (r.etiquetas || []).map(t => '#' + t.nombre).join(' '), 'app-meta'));
         const details = el('details'), summary = el('summary', 'Comentarios'), area = el('div');
         details.append(summary, area);
@@ -166,7 +167,17 @@ function card(r, kind, manage = false) {
     }
     if (kind === 'articulos' && typeof proArticle === 'function')
         proArticle(c, r);
-    if (kind === 'videojuegos' && typeof proGame === 'function')
+    if (newsPreview) {
+        const link = el('a', 'Leer más', 'btn btn-outline news-more');
+        link.href = 'noticia.html?id=' + encodeURIComponent(r.id);
+        link.setAttribute('aria-label', 'Leer más sobre ' + r.titulo);
+        c.append(link);
+    } else if (galleryPreview) {
+        const link = el('a', 'Leer más', 'btn btn-outline game-more');
+        link.href = 'videojuego.html?id=' + encodeURIComponent(r.id);
+        link.setAttribute('aria-label', 'Leer más sobre ' + r.titulo);
+        c.append(link);
+    } else if (kind === 'videojuegos' && typeof proGame === 'function')
         proGame(c, r);
     return c;
 }
@@ -355,16 +366,29 @@ function showForm(r = {}) {
 // Administración de usuarios y auditoría
 // ============================================================
 async function loadAdmin() {
-    const [users, roles] = await Promise.all([
+    const [users, roles, requests] = await Promise.all([
         api('/usuarios', { privateRoute: true }),
-        api('/roles', { privateRoute: true })
+        api('/roles', { privateRoute: true }),
+        api('/usuarios/recuperaciones', { privateRoute: true })
     ]);
     const target = $('#users');
-    const rows = users.map(u => ({...u, estado: Number(u.activo) === 1 ? 'Activo' : 'Inactivo'}));
-    const columns = [...gridFields([['nombre','Nombre'],['correo','Correo'],['rol','Rol actual'],['estado','Estado']]), {
-        label: 'Modificar rol y estado', render: u => {
+    const rows = users.map(u => ({...u, recuperacion: requests.some(r=>String(r.id)===String(u.id))?'Solicitada':'—', estado: Number(u.activo) === 1 ? 'Activo' : 'Inactivo'}));
+    const columns = [...gridFields([['nombre','Nombre'],['correo','Correo'],['rol','Rol actual'],['estado','Estado'],['recuperacion','Recuperación']]), {
+        label: 'Acciones', render: u => {
             const own = String(u.id) === String(user.id);
             const actions = el('div', undefined, 'grid-actions');
+            actions.append(button('Editar nombre',()=>{
+                const f=el('form',undefined,'app-form');const n=field(f,'nombre','Nombre',u.nombre);n.minLength=3;n.maxLength=100;
+                const save=el('button','Guardar nombre','btn btn-primary');save.type='submit';f.append(save);
+                const d=gridDialog('Editar nombre',f);formHandler(f,async()=>{await api('/usuarios/'+u.id+'/nombre',{method:'PATCH',body:values(f),privateRoute:true});d.close();if(own){user.nombre=n.value.trim();if($('#session-link'))$('#session-link').textContent=user.nombre;}await loadAdmin();notice('Nombre actualizado');});
+            }));
+            if(u.recuperacion==='Solicitada') actions.append(button('Emitir código',async()=>{
+                if(!confirm('¿Verificaste la identidad de '+u.correo+' por un canal privado? El código permite cambiar su contraseña.'))return;
+                const result=await api('/usuarios/'+u.id+'/recuperacion',{method:'POST',body:{identidad_verificada:true},privateRoute:true});
+                const content=el('div',undefined,'app-form');content.append(el('p','Entrega este código únicamente al titular verificado. Vence en 30 minutos y sólo se puede utilizar una vez.'));
+                const code=el('input');code.readOnly=true;code.value=result.codigo;code.setAttribute('aria-label','Código de recuperación');content.append(code,button('Seleccionar código',()=>{code.focus();code.select();}));
+                gridDialog('Código de recuperación',content);await loadAdmin();
+            }));
             if (own) { actions.append(el('span','Tu cuenta','app-meta')); return actions; }
             const select = el('select'); select.setAttribute('aria-label','Nuevo rol de '+u.nombre);
             for (const r of roles) { const o = el('option',r.nombre); o.value=r.id; o.selected=r.nombre===u.rol; select.append(o); }
@@ -387,7 +411,56 @@ async function loadAdmin() {
 // ============================================================
 // Inicialización por página
 // ============================================================
+function passwordVisibility(input) {
+    if (!input || input.dataset.visibilityAdded) return;
+    input.dataset.visibilityAdded = '1';
+    const wrap = el('span', undefined, 'password-field');
+    const control = el('button', undefined, 'password-eye');
+    control.type = 'button';
+    input.before(wrap); wrap.append(input, control);
+    const update = visible => {
+        input.type = visible ? 'text' : 'password';
+        const label = visible ? 'Ocultar contraseña' : 'Mostrar contraseña';
+        control.setAttribute('aria-label', label);
+        control.title = label;
+        control.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>' + (visible ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+    };
+    control.onclick = () => update(input.type === 'password');
+    input.form?.addEventListener('reset', () => update(false));
+    update(false);
+}
+async function initGameDetail() {
+    const id = new URLSearchParams(location.search).get('id');
+    if (!id || !/^[1-9][0-9]*$/.test(id)) throw new Error('Videojuego no válido. Regresa a la galería.');
+    const g = await api('/videojuegos/' + encodeURIComponent(id));
+    document.title = g.titulo + ' | GameZone';
+    $('#game-title').textContent = g.titulo;
+    const c = el('article', undefined, 'app-card game-detail');
+    const img = el('img'); img.src = imageURL(g.imagen || 'img/logo.svg'); img.alt = g.titulo;
+    img.onerror = () => { img.onerror = null; img.src = 'img/logo.svg'; };
+    c.append(img, el('p', `Género: ${g.genero || '—'} · Plataformas: ${g.plataforma || '—'} · Categoría: ${g.categoria || '—'}`, 'app-meta'), el('h2', 'Descripción'), el('p', g.descripcion || 'Sin descripción.'));
+    if (typeof proGame === 'function') proGame(c, g);
+    $('#game-detail').replaceChildren(c);
+}
+async function initNewsDetail() {
+    const id = new URLSearchParams(location.search).get('id');
+    if (!id || !/^[1-9][0-9]*$/.test(id)) throw new Error('Noticia no válida. Regresa a Noticias.');
+    const r = await api('/articulos/' + encodeURIComponent(id));
+    document.title = r.titulo + ' | GameZone';
+    $('#news-title').textContent = r.titulo;
+    const c = card(r, 'articulos');
+    c.querySelector('h3')?.remove();
+    $('#news-detail').replaceChildren(c);
+}
+function initRecovery(){
+    const request=$('#forgot-form'), reset=$('#reset-form');
+    if(!request || !reset)return;
+    formHandler(request,async()=>{const data=await api('/auth/forgot-password',{method:'POST',body:values(request)});notice(data.message);reset.elements.correo.value=request.elements.correo.value;});
+    formHandler(reset,async()=>{const data=values(reset);if(data.password!==data.confirmacion)throw new Error('Las contraseñas no coinciden');delete data.confirmacion;const result=await api('/auth/reset-password',{method:'POST',body:data});localStorage.removeItem('gamezone_token');reset.reset();notice(result.message);});
+}
 async function init() {
+    document.querySelectorAll('input[type=password]').forEach(passwordVisibility);
+    if(page==='recuperar.html'){initRecovery();return;}
     if (token()) {
         try {
             user = await api('/auth/me', { privateRoute: isPanel });
@@ -420,6 +493,12 @@ async function init() {
     if (isPanel) {
         if (!user) { await logout(); return; }
         await initManagement();
+    }
+    else if (page === 'noticia.html') {
+        await initNewsDetail();
+    }
+    else if (page === 'videojuego.html') {
+        await initGameDetail();
     }
     else if (page === 'news.html' || page === 'gallery.html') {
         active = page === 'news.html' ? 'articulos' : 'videojuegos';
